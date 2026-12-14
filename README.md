@@ -19,7 +19,7 @@ Estilos de diseño UI en repositorio:  https://github.com/mgea/UI_Cards
 
 ProfileCard-launcher: https://github.com/mgea/UI_profileCard
 
-
+<img src="./_gemini/demo_gemini.png" alt="demo_gemini" style="zoom:33%;" />
 
 ## Prompt 
 
@@ -124,6 +124,114 @@ Análisis:
 
 **`autoload.json` (La base de datos):** Almacena todo el contenido dinámico de la tarjeta (nombre, biografía, avatar, hashtags, enlaces a redes sociales, listas de productos, formación y metadatos del pie de página). Al separarlo del HTML, puedes actualizar la información de la tarjeta editando solo este archivo sin tocar el código de la aplicación.   
 
+```
+{
+  "profile": {
+    "name": "Elena Valdés",
+    "avatar": "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=400&q=85",
+    "bio": "Diseñadora de Producto Digital & Consultora en IA Generativa. Ayudo a equipos creativos a integrar flujos de trabajo inteligentes y sistemas de diseño escalables.",
+    "hashtags": [
+      "#ProductDesign",
+      "#CreatividadIA",
+      "#DesignSystems",
+      "#UXStrategy"
+    ]
+  },
+  "socials": [
+    {
+      "name": "LinkedIn",
+      "url": "https://linkedin.com"
+    },
+    {
+      "name": "GitHub",
+      "url": "https://github.com"
+    },
+    {
+      "name": "Instagram",
+      "url": "https://instagram.com"
+    },
+    {
+      "name": "YouTube",
+      "url": "https://youtube.com"
+    },
+    {
+      "name": "X",
+      "url": "https://x.com"
+    },
+    {
+      "name": "Portfolio Web",
+      "url": "https://example.com"
+    }
+  ],
+  "productos": [
+    {
+      "title": "Swiss UI Kit + AI Prompts",
+      "subtitle": "Sistema de diseño minimalista para Figma con librería de prompts integrados.",
+      "image": "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=200&q=80",
+      "url": "https://example.com/swiss-ui-kit"
+    },
+    {
+      "title": "PromptCraft Studio",
+      "subtitle": "Aplicación web para versionar, evaluar y compartir flujos de IA generativa.",
+      "image": "https://images.unsplash.com/photo-1677442136019-21780ecad995?auto=format&fit=crop&w=200&q=80",
+      "url": "https://example.com/promptcraft"
+    },
+    {
+      "title": "Guía de Diseño Editorial Digital",
+      "subtitle": "E-book práctico sobre retículas suizas, tipografía y microinteracciones.",
+      "image": "https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?auto=format&fit=crop&w=200&q=80",
+      "url": "https://example.com/guia-editorial"
+    },
+    {
+      "title": "Minimal Icons Pack (400+ SVG)",
+      "subtitle": "Colección de iconos geométricos con trazo consistente de 1.5px.",
+      "image": "https://images.unsplash.com/photo-1611162617474-5b21e879e113?auto=format&fit=crop&w=200&q=80",
+      "url": "https://example.com/icons-pack"
+    }
+  ],
+  "formacion": [
+    {
+      "title": "Máster en Creatividad e Inteligencia Artificial",
+      "subtitle": "Dirección de arte generativa, prototipado rápido y ética en IA aplicada.",
+      "image": "https://images.unsplash.com/photo-1620712943543-bcc4688e7485?auto=format&fit=crop&w=200&q=80",
+      "url": "https://example.com/master-creatividad-ia"
+    },
+    {
+      "title": "Workshop: Sistemas de Diseño con Tokens",
+      "subtitle": "Arquitectura multiplataforma y sincronización automatizada Figma-Código.",
+      "image": "https://images.unsplash.com/photo-1507238691740-187a5b1d37b8?auto=format&fit=crop&w=200&q=80",
+      "url": "https://example.com/workshop-tokens"
+    },
+    {
+      "title": "Mentoría 1:1 Portfolio & Carrera UX",
+      "subtitle": "Sesiones personalizadas de revisión de casos de estudio y posicionamiento.",
+      "image": "https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&w=200&q=80",
+      "url": "https://example.com/mentoria"
+    }
+  ],
+  "footer": {
+    "projectId": "PRJ-2026-CARD01",
+    "version": "v1.2.0",
+    "date": "2026",
+    "license": "CC-BY 4.0",
+    "courseName": "Creatividad e IA",
+    "courseUrl": "https://www.ugr.es"
+  }
+}
+
+
+```
+
+
+
+
+
+
+
+
+
+
+
 **`manifest.webmanifest` (La identidad de la app):** Es el archivo de configuración que le dice al sistema operativo (Android/Windows/macOS) cómo comportarse al instalarse. Define el nombre completo y corto de la app, la URL de inicio (`start_url`), el color de tema de la barra superior (`theme_color`), la orientación vertical (`portrait`), los iconos y el modo de visualización `standalone` (para abrirse como una app nativa sin la barra de direcciones del navegador).   
 
 ```
@@ -159,12 +267,6 @@ Análisis:
   ]
 }
 ```
-
-
-
-
-
-
 
 **`sw.js` (El Service Worker — motor offline y requisito de instalación):** Es un script que se ejecuta en segundo plano independiente de la página web. Intercepta las peticiones de red para guardar los archivos esenciales en la caché del dispositivo, permitiendo que la app cargue de forma instantánea y funcione incluso sin conexión a internet (estrategia *Network-First* para `autoload.json` y *Stale-While-Revalidate* para los recursos estáticos). En Android/Chrome, tener un Service Worker activo es un requisito obligatorio para habilitar la instalación nativa.   
 
