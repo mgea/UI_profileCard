@@ -19,7 +19,7 @@ Estilos de diseño UI en repositorio:  https://github.com/mgea/UI_Cards
 
 ProfileCard-launcher: https://github.com/mgea/UI_profileCard
 
-<img src="./_gemini/demo_gemini.png" alt="demo_gemini" style="zoom:33%;" />
+<img src="./_gemini/demo_gemini.png" alt="demo_gemini" style="zoom: 25%;" />
 
 ## Prompt 
 
