@@ -6,10 +6,10 @@ Tarjeta de presentación. Objetivos:
 
 * Tener perfil personal (foto, contacto, redes sociales) en una única tarjeta
 * Ser un "launcher" de proyectos y contenidos de formación
-* Que se pueda instalar como WepApp
 * Que se pueda compartir ficha como recurso (a través de WhatsApp, Drive..)
 * Que se pueda editar contenido fácilmente (usando JSON)
-* Que se pueda instalar rápidamente como página personal en GitHub
+* Que se pueda instalar rápidamente desde una página personal en GitHub
+* Que se pueda instalar como WepApp (aplicacion nativa) 
 * Adaptado al móvil
 * Basado en un [diseño predefinido](https://codepen.io/kiaraelix/pen/NPxMEMd)
 
@@ -78,8 +78,6 @@ Análisis:
 
 
 
-
-
 ### 1. Arquitectura y Stack Tecnológico
 
 - **Modelo SPA Autocontenido:** Aplicación desarrollada en *Vanilla Web Stack* (HTML5 semántico, CSS3 moderno y JavaScript ES6+ puro), sin *frameworks* externos (React/Vue), lo que garantiza carga instantánea y portabilidad en un único paquete o archivo.
@@ -111,6 +109,97 @@ Análisis:
   - **Chromium/Android:** Interceptación y almacenamiento del evento `beforeinstallprompt` para disparar el diálogo nativo de instalación bajo demanda.
   - **iOS/Safari:** Detección de *User-Agent* para ofrecer un flujo alternativo (modal informativo) ante la ausencia de soporte para `beforeinstallprompt` en WebKit.
 - **Integración con el Sistema Operativo:** Implementación de la **Web Share API** (`navigator.share`) con degradación elegante (*graceful degradation*) hacia la **Clipboard API** (`navigator.clipboard.writeText`) acompañada de notificaciones no intrusivas (*Toast UI*).
+- Necesita los siguientes archivos: 
+
+```
+├── index.html
+├── autoload.json
+├── manifest.webmanifest
+├── sw.js
+├── logo.jpg
+└── favicon.ico
+```
+
+**`index.html` (El núcleo y la interfaz):** Es el punto de entrada de la aplicación. Contiene toda la estructura visual, los estilos adaptativos (modo claro/oscuro y control de viewport móvil `100dvh`), la lógica de renderizado y los enlaces críticos en su cabecera (`<head>`) hacia el manifiesto (`manifest.webmanifest`) y los iconos, además del script que registra el Service Worker (`sw.js`) y gestiona el botón de instalación.
+
+**`autoload.json` (La base de datos):** Almacena todo el contenido dinámico de la tarjeta (nombre, biografía, avatar, hashtags, enlaces a redes sociales, listas de productos, formación y metadatos del pie de página). Al separarlo del HTML, puedes actualizar la información de la tarjeta editando solo este archivo sin tocar el código de la aplicación.   
+
+**`manifest.webmanifest` (La identidad de la app):** Es el archivo de configuración que le dice al sistema operativo (Android/Windows/macOS) cómo comportarse al instalarse. Define el nombre completo y corto de la app, la URL de inicio (`start_url`), el color de tema de la barra superior (`theme_color`), la orientación vertical (`portrait`), los iconos y el modo de visualización `standalone` (para abrirse como una app nativa sin la barra de direcciones del navegador).   
+
+```
+{
+  "name": "Tarjeta de Presentación Digital",
+  "short_name": "Perfil Digital",
+  "description": "Tarjeta de presentación digital interactiva y launcher móvil.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#000000",
+  "theme_color": "#191970",
+  "icons": [
+    {
+      "src": "./logo.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./logo.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./logo.png",
+      "sizes": "1024x1024",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
+```
 
 
+
+
+
+
+
+**`sw.js` (El Service Worker — motor offline y requisito de instalación):** Es un script que se ejecuta en segundo plano independiente de la página web. Intercepta las peticiones de red para guardar los archivos esenciales en la caché del dispositivo, permitiendo que la app cargue de forma instantánea y funcione incluso sin conexión a internet (estrategia *Network-First* para `autoload.json` y *Stale-While-Revalidate* para los recursos estáticos). En Android/Chrome, tener un Service Worker activo es un requisito obligatorio para habilitar la instalación nativa.   
+
+**`logo.jpg` / `logo.png` (El icono de la aplicación):** Es la imagen que el sistema operativo utilizará como icono en la pantalla de inicio, en el cajón de aplicaciones y en la pantalla de carga (*splash screen*). Para que Android acepte la instalación nativa con este icono en lugar de mostrar uno genérico de Chrome, el archivo debe estar en formato **PNG** (`logo.png`) con una resolución mínima de 512×512 píxeles y coincidir exactamente con lo declarado en `manifest.webmanifest`.   
+
+**`favicon.ico` (El icono de pestaña):** Es el icono clásico de baja resolución que muestran los navegadores web en la pestaña del navegador, en la barra de marcadores o en el historial cuando se visita la página desde un ordenador.
+
+
+
+
+
+
+
+# Mejoras 
+
+### 1 - Sobre la instalacion como webApp
+
+* Cuando un usuario abre la URL por primera vez desde el navegador, la barra inferior muestra dos botones al 50% de ancho: **Compartir** e **Instalar App**. El comportamiento al pulsar **Instalar App** depende del sistema operativo:
+
+  * **En Android (Google Chrome / Edge):** Al cargar la página bajo HTTPS con el `manifest.webmanifest` y el `sw.js` válidos, el navegador dispara internamente el evento `beforeinstallprompt`. La aplicación captura y guarda este evento; cuando el usuario pulsa **Instalar App**, se abre directamente el cuadro de diálogo nativo del sistema operativo mostrando tu icono (`logo.png`) y el botón **Instalar**.
+
+  - **En iOS (iPhone / iPad con Safari):** Apple no permite disparar la instalación mediante código JavaScript. Al detectar que el dispositivo es iOS, el botón abre el modal con las instrucciones visuales (*"Pulsa Compartir → Añadir a pantalla de inicio"*), utilizando las etiquetas `<link rel="apple-touch-icon">` y `<meta name="apple-mobile-web-app-capable">` del `<head>` para configurar el acceso directo.
+
+  - **En navegadores internos (WhatsApp, Instagram, Telegram) o escritorio:** Si el navegador no soporta la instalación o aún no ha disparado el evento, el modal muestra un aviso indicando cómo abrir la web en el navegador principal o instalarla desde el menú del navegador (`⋮`).
+
+### 2. Durante la instalación
+
+- **Android / Chrome:** Al confirmar en el diálogo nativo, Android descarga los recursos definidos en `sw.js` (`index.html`, `autoload.json`, `logo.png`, `favicon.ico`) para permitir el uso sin conexión, genera un icono independiente en el cajón de aplicaciones y en la pantalla de inicio, y dispara el evento `appinstalled`.
+- **iOS / Safari:** Al completar *"Añadir a pantalla de inicio"*, Safari crea el acceso directo en el escritorio del iPhone/iPad con el título y el icono configurados.
+
+### 3. Una vez instalada (Ejecución en modo *Standalone*)
+
+Cuando el usuario abre la tarjeta desde el icono de su pantalla de inicio (o inmediatamente tras aceptar la instalación en Android), la aplicación cambia su estado y apariencia:
+
+- **Detección automática:** Mediante la consulta `window.matchMedia('(display-mode: standalone)').matches` (y `window.navigator.standalone` en iOS) más el evento `appinstalled`, la aplicación reconoce que ya no se está ejecutando dentro de una pestaña del navegador.
+- **Ocultación del botón de instalar:** El botón ``Instalar App`` se oculta (`display: none`) y se añade la clase `.single-action` a la barra inferior, haciendo que el botón ``Compartir`` se expanda automáticamente al **100% del ancho**.
+- **Experiencia de app nativa:** Se eliminan la barra de direcciones y los controles del navegador; la tarjeta ocupa el `100dvh` exacto de la pantalla, pinta la barra de estado superior del móvil con el color `#191970` (o `#0F172A` en modo oscuro) y funciona incluso sin conexión a internet gracias a la caché del Service Worker.
 
