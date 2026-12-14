@@ -7,6 +7,9 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <title>Tarjeta de Presentación Digital</title>
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" href="./favicon.ico" sizes="any" />
+  <link rel="apple-touch-icon" href="./logo.jpg" />
 
   <!-- Google Fonts: Inter -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -1076,56 +1079,17 @@
       }
     }
 
-    // Registro dinámico de Web App Manifest (autocontenido)
-    function setupDynamicManifest() {
-      const manifest = {
-        name: "Tarjeta de Presentación Digital",
-        short_name: "Perfil Digital",
-        start_url: "./",
-        display: "standalone",
-        background_color: "#F8FAFC",
-        theme_color: "#191970",
-        icons: [
-          {
-            src: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%23191970'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-family='sans-serif' font-weight='bold' font-size='220' fill='white'%3EID%3C/text%3E%3C/svg%3E",
-            sizes: "512x512",
-            type: "image/svg+xml",
-            purpose: "any maskable"
-          }
-        ]
-      };
-      const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
-      const manifestUrl = URL.createObjectURL(blob);
-      const link = document.createElement('link');
-      link.rel = 'manifest';
-      link.href = manifestUrl;
-      document.head.appendChild(link);
+   // Arranque de la aplicación con sw.js (para instalación en android/IOS)
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker
+          .register('./sw.js')
+          .then((reg) => console.log('SW registrado:', reg.scope))
+          .catch((err) => console.warn('Error SW:', err));
+      });
     }
 
-    // Registro de Service Worker básico mediante Blob URL (si el protocolo lo permite)
-    function setupServiceWorker() {
-      if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
-        const swCode = `
-          const CACHE_NAME = 'profile-card-pwa-v1';
-          self.addEventListener('install', (e) => {
-            self.skipWaiting();
-          });
-          self.addEventListener('activate', (e) => {
-            e.waitUntil(clients.claim());
-          });
-          self.addEventListener('fetch', (e) => {
-            e.respondWith(
-              fetch(e.request).catch(() => caches.match(e.request))
-            );
-          });
-        `;
-        const swBlob = new Blob([swCode], { type: 'application/javascript' });
-        const swUrl = URL.createObjectURL(swBlob);
-        navigator.serviceWorker.register(swUrl).catch(() => {
-          // Algunos navegadores restringen SW desde Blob URLs en subrutas; falla silenciosamente
-        });
-      }
-    }
+    initDataLoader();
 
     // Capturar evento beforeinstallprompt en Android / Chrome / Edge
     window.addEventListener('beforeinstallprompt', (e) => {
