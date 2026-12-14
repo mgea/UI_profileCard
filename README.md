@@ -1,5 +1,7 @@
 # UI_profileCard launcher
 
+CCBY Miguel Gea, 14 dic, 2026 v1.0 
+
 Tarjeta de presentación. Objetivos: 
 
 * Tener perfil personal (foto, contacto, redes sociales) en una única tarjeta
