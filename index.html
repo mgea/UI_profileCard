@@ -678,15 +678,12 @@
   <!-- Toast de confirmación -->
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <!-- Modal instrucciones PWA para iOS/Safari -->
+
+ <!-- Modal instrucciones PWA adaptativo (Android / iOS) -->
   <div class="modal-backdrop" id="ios-modal" role="dialog" aria-modal="true" aria-labelledby="ios-modal-title">
     <div class="modal-box">
-      <h3 id="ios-modal-title"><i class="fa-brands fa-apple"></i> Instalar en iOS / Safari</h3>
-      <p>
-        Para añadir esta tarjeta a tu pantalla de inicio:<br><br>
-        1. Pulsa el icono <strong>Compartir</strong> <i class="fa-solid fa-arrow-up-from-bracket"></i> en la barra inferior de Safari.<br>
-        2. Selecciona <strong>"Añadir a pantalla de inicio"</strong> <i class="fa-regular fa-square-plus"></i>.
-      </p>
+      <h3 id="ios-modal-title">Instalar Aplicación</h3>
+      <p id="install-modal-text"></p>
       <button type="button" class="action-btn btn-primary" id="close-ios-modal">Entendido</button>
     </div>
   </div>
@@ -1097,8 +1094,9 @@
       deferredInstallPrompt = e;
     });
 
-    dom.btnInstall.addEventListener('click', async () => {
+   dom.btnInstall.addEventListener('click', async () => {
       const isIos = /iphone|ipad|ipod/i.test(window.navigator.userAgent);
+      const isAndroid = /android/i.test(window.navigator.userAgent);
       const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone;
 
       if (isStandalone) {
@@ -1112,12 +1110,24 @@
         if (outcome === 'accepted') {
           deferredInstallPrompt = null;
         }
-      } else if (isIos) {
-        dom.iosModal.classList.add('open');
-      } else {
-        // Fallback para navegadores de escritorio que no dispararon beforeinstallprompt
-        dom.iosModal.classList.add('open');
+        return;
       }
+
+      const titleEl = document.getElementById('ios-modal-title');
+      const textEl = document.getElementById('install-modal-text');
+
+      if (isIos) {
+        titleEl.innerHTML = '<i class="fa-brands fa-apple"></i> Instalar en iOS / Safari';
+        textEl.innerHTML = '1. Pulsa el icono <strong>Compartir</strong> <i class="fa-solid fa-arrow-up-from-bracket"></i> en la barra inferior.<br>2. Selecciona <strong>"Añadir a pantalla de inicio"</strong>.';
+      } else if (isAndroid) {
+        titleEl.innerHTML = '<i class="fa-brands fa-android"></i> Instalar en Android';
+        textEl.innerHTML = '1. Asegúrate de abrir esta página en <strong>Google Chrome</strong> (no dentro de WhatsApp).<br>2. Pulsa el menú <strong>⋮</strong> (arriba a la derecha) y selecciona <strong>"Instalar aplicación"</strong> o <strong>"Añadir a pantalla de inicio"</strong>.';
+      } else {
+        titleEl.innerHTML = '<i class="fa-solid fa-desktop"></i> Instalar Aplicación';
+        textEl.innerHTML = 'Pulsa el icono de instalación en la barra de direcciones de tu navegador o abre esta web desde Chrome en tu móvil Android.';
+      }
+
+      dom.iosModal.classList.add('open');
     });
 
     dom.closeIosModal.addEventListener('click', () => dom.iosModal.classList.remove('open'));
