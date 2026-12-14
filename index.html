@@ -475,6 +475,11 @@
       flex-shrink: 0;
     }
 
+    /* Cuando la app ya está instalada, "Compartir" ocupa el 100% del ancho */
+    .bottom-actions.single-action {
+      grid-template-columns: 1fr;
+    }
+
     .action-btn {
       height: 40px;
       border-radius: 10px;
@@ -977,6 +982,31 @@
       };
       reader.readAsText(file);
     }
+
+// Oculta el botón de instalar si la PWA ya se ejecuta instalada o se acaba de instalar
+    function updateInstallButtonState() {
+      const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+      const bottomActions = document.querySelector('.bottom-actions');
+
+      if (isStandalone) {
+        dom.btnInstall.style.display = 'none';
+        if (bottomActions) bottomActions.classList.add('single-action');
+      }
+    }
+
+    // Detectar cuando se completa la instalación en Android/Chrome
+    window.addEventListener('appinstalled', () => {
+      deferredInstallPrompt = null;
+      dom.btnInstall.style.display = 'none';
+      const bottomActions = document.querySelector('.bottom-actions');
+      if (bottomActions) bottomActions.classList.add('single-action');
+      showToast('Aplicación instalada correctamente');
+    });
+
+    // Ejecutar comprobación al cargar la página
+    updateInstallButtonState();
+
+
 
     // Eventos Drag & Drop y selector de archivo
     dom.btnSelectFile.addEventListener('click', () => dom.fileInput.click());
