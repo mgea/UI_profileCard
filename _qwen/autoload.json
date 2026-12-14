@@ -1,0 +1,60 @@
+{
+  "profile": {
+    "photo": "https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=400&h=400&fit=crop&crop=faces",
+    "name": "Elena Navarro Ruiz",
+    "description": "Diseñadora de producto y creativa digital. Construyo experiencias que conectan personas, marcas e ideas.",
+    "hashtags": [
+      "#ProductDesign",
+      "#CreatividadIA",
+      "#UX"
+    ]
+  },
+  "socials": [
+    {
+      "name": "LinkedIn",
+      "url": "https://linkedin.com",
+      "icon": "linkedin"
+    },
+    {
+      "name": "Instagram",
+      "url": "https://instagram.com",
+      "icon": "instagram"
+    },
+    {
+      "name": "GitHub",
+      "url": "https://github.com",
+      "icon": "github"
+    }
+  ],
+  "products": [
+    {
+      "image": "https://images.unsplash.com/photo-1558655146-9f40138edfeb?w=300&h=300&fit=crop",
+      "title": "Kit de marca «Lumen»",
+      "subtitle": "Identidad visual · 2026",
+      "url": "#"
+    },
+    {
+      "image": "https://images.unsplash.com/photo-1586717791821-3f44a563fa4c?w=300&h=300&fit=crop",
+      "title": "App móvil «Ritmo»",
+      "subtitle": "UX/UI · iOS & Android",
+      "url": "#"
+    }
+  ],
+  "training": [
+    {
+      "image": "https://images.unsplash.com/photo-1513258496099-48168024aec0?w=300&h=300&fit=crop",
+      "title": "Creatividad e IA",
+      "subtitle": "Universidad · 2025/2026",
+      "url": "#"
+    }
+  ],
+  "footer": {
+    "id": "PRF-DEMO-001",
+    "version": "1.0.0",
+    "date": "2026-12-14",
+    "license": "CC-BY",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "course": "Creatividad e IA",
+    "courseUrl": "#"
+  }
+}

@@ -1,0 +1,66 @@
+{
+  "profile": {
+    "name": "Alex Rivera",
+    "description": "Diseñador digital y creador de experiencias. Combino estrategia, creatividad e inteligencia artificial para convertir ideas en proyectos útiles.",
+    "photo": "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=400&h=400&fit=crop&crop=faces",
+    "hashtags": [
+      "DiseñoDigital",
+      "Creatividad",
+      "InteligenciaArtificial"
+    ]
+  },
+  "socials": [
+    {
+      "name": "LinkedIn",
+      "url": "https://www.linkedin.com/"
+    },
+    {
+      "name": "GitHub",
+      "url": "https://github.com/"
+    },
+    {
+      "name": "Instagram",
+      "url": "https://www.instagram.com/"
+    },
+    {
+      "name": "YouTube",
+      "url": "https://www.youtube.com/"
+    }
+  ],
+  "products": [
+    {
+      "title": "Kit de identidad visual",
+      "subtitle": "Plantillas y recursos para marcas · Recurso digital",
+      "image": "https://images.unsplash.com/photo-1545235617-9465d2a55698?w=200&h=200&fit=crop",
+      "url": "https://example.com/identidad"
+    },
+    {
+      "title": "Promptbook creativo",
+      "subtitle": "Guía práctica de prompts para ideación",
+      "image": "https://images.unsplash.com/photo-1455390582262-044cdead277a?auto=format&fit=crop&w=200&h=200&q=80",
+      "url": "https://example.com/promptbook"
+    }
+  ],
+  "learning": [
+    {
+      "title": "Creatividad e Inteligencia Artificial",
+      "subtitle": "Curso · Ideación, herramientas y prototipado",
+      "image": "https://images.unsplash.com/photo-1516321318423-f06f85e504b3?w=200&h=200&fit=crop",
+      "url": "https://example.com/curso"
+    },
+    {
+      "title": "Diseño UX/UI esencial",
+      "subtitle": "Formación · Diseño centrado en las personas",
+      "image": "https://images.unsplash.com/photo-1559028012-481c04fa702d?w=200&h=200&fit=crop",
+      "url": "https://example.com/ux"
+    }
+  ],
+  "footer": {
+    "projectId": "CREA-IA-2026-014",
+    "version": "1.0.0",
+    "date": "14/12/2026",
+    "license": "CC-BY 4.0",
+    "courseName": "Creatividad e IA",
+    "courseUrl": "https://creativecommons.org/licenses/by/4.0/deed.es"
+  }
+}

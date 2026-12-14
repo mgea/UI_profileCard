@@ -1,0 +1,1170 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#191970" id="meta-theme-color" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Tarjeta de Presentación Digital</title>
+
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- FontAwesome 6 Free -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer" />
+
+  <style>
+    /* ==========================================================================
+       VARIABLES Y TEMAS (Estilo Suizo / Minimalist Clean Profile)
+       ========================================================================== */
+    :root {
+      --bg-page: #F8FAFC;
+      --bg-card: #FFFFFF;
+      --bg-subtle: #F1F5F9;
+      --bg-hover: #E2E8F0;
+      --text-primary: #0F172A;
+      --text-secondary: #475569;
+      --text-muted: #64748B;
+      --border-color: #E2E8F0;
+      
+      /* Color primario: Midnight Blue (#191970) en Modo Claro */
+      --accent: #191970;
+      --accent-soft: rgba(25, 25, 112, 0.08);
+      --accent-hover: #11114E;
+      --accent-contrast: #FFFFFF;
+
+      --shadow-card: 0 10px 30px -5px rgba(15, 23, 42, 0.06), 0 4px 10px -2px rgba(15, 23, 42, 0.03);
+      --radius-card: 20px;
+      --radius-item: 12px;
+      --transition: 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    [data-theme="dark"] {
+      --bg-page: #0F172A;
+      --bg-card: #1E293B;
+      --bg-subtle: #0F172A;
+      --bg-hover: #334155;
+      --text-primary: #F8FAFC;
+      --text-secondary: #CBD5E1;
+      --text-muted: #94A3B8;
+      --border-color: #334155;
+
+      /* Adaptación luminosa para accesibilidad y contraste en Modo Oscuro */
+      --accent: #818CF8;
+      --accent-soft: rgba(129, 140, 248, 0.14);
+      --accent-hover: #A5B4FC;
+      --accent-contrast: #0F172A;
+
+      --shadow-card: 0 20px 35px -10px rgba(0, 0, 0, 0.45);
+    }
+
+    /* ==========================================================================
+       RESET Y VIEWPORT MÓVIL SIN SCROLL GLOBAL (100dvh)
+       ========================================================================== */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      height: 100dvh;
+      width: 100%;
+      overflow: hidden; /* Prohibido scroll global */
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+      transition: background-color var(--transition), color var(--transition);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    /* Contenedor principal de la tarjeta */
+    .app-shell {
+      width: 100%;
+      max-width: 440px;
+      height: 100dvh;
+      background-color: var(--bg-card);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      position: relative;
+      transition: background-color var(--transition), border-color var(--transition);
+    }
+
+    /* En pantallas de escritorio, enmarcar elegantemente como tarjeta centrada */
+    @media (min-width: 480px) {
+      .app-shell {
+        height: min(840px, 94dvh);
+        border-radius: var(--radius-card);
+        border: 1px solid var(--border-color);
+        box-shadow: var(--shadow-card);
+      }
+    }
+
+    /* ==========================================================================
+       ZONA FALLBACK DRAG & DROP (Oculta si autoload.json carga con éxito)
+       ========================================================================== */
+    .dropzone-bar {
+      display: none;
+      background-color: var(--bg-subtle);
+      border-bottom: 1px dashed var(--accent);
+      padding: 10px 16px;
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+      flex-shrink: 0;
+      transition: background-color var(--transition);
+    }
+
+    .dropzone-bar.visible {
+      display: block;
+    }
+
+    .dropzone-bar.dragover {
+      background-color: var(--accent-soft);
+    }
+
+    .dropzone-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .dropzone-text {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      line-height: 1.3;
+    }
+
+    .dropzone-text i {
+      color: var(--accent);
+      font-size: 1rem;
+    }
+
+    .dropzone-actions {
+      display: flex;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .btn-mini {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      color: var(--text-primary);
+      padding: 5px 9px;
+      border-radius: 6px;
+      font-size: 0.72rem;
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: all var(--transition);
+    }
+
+    .btn-mini:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    /* ==========================================================================
+       CABECERA FIJA (Perfil, Bio, Hashtags, Redes y Toggle Tema)
+       ========================================================================== */
+    .profile-header {
+      padding: 18px 22px 12px;
+      flex-shrink: 0;
+      position: relative;
+      text-align: center;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    /* Botón Tema Claro / Oscuro en la esquina superior */
+    .theme-toggle {
+      position: absolute;
+      top: 16px;
+      right: 18px;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1px solid var(--border-color);
+      background-color: var(--bg-subtle);
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 0.9rem;
+      transition: all var(--transition);
+      z-index: 10;
+    }
+
+    .theme-toggle:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+      transform: rotate(12deg);
+    }
+
+    /* Avatar circular con zoom suave en hover */
+    .avatar-wrapper {
+      width: 82px;
+      height: 82px;
+      margin: 0 auto 10px;
+      border-radius: 50%;
+      overflow: hidden;
+      border: 2px solid var(--accent);
+      padding: 2px;
+      background-color: var(--bg-card);
+    }
+
+    .avatar-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 50%;
+      display: block;
+      transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .avatar-wrapper:hover .avatar-img {
+      transform: scale(1.1);
+    }
+
+    .profile-name {
+      font-size: 1.22rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+      margin-bottom: 4px;
+    }
+
+    .profile-bio {
+      font-size: 0.83rem;
+      line-height: 1.42;
+      color: var(--text-secondary);
+      max-width: 360px;
+      margin: 0 auto 10px;
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    /* Hashtags */
+    .hashtags-list {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 5px;
+      margin-bottom: 12px;
+    }
+
+    .hashtag {
+      font-size: 0.7rem;
+      font-weight: 500;
+      color: var(--accent);
+      background-color: var(--accent-soft);
+      padding: 3px 8px;
+      border-radius: 999px;
+      letter-spacing: 0.01em;
+    }
+
+    /* Redes Sociales horizontales */
+    .social-links {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .social-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      border: 1px solid var(--border-color);
+      background-color: var(--bg-subtle);
+      color: var(--accent);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1rem;
+      text-decoration: none;
+      transition: all var(--transition);
+    }
+
+    .social-btn:hover {
+      background-color: var(--accent);
+      color: var(--accent-contrast);
+      border-color: var(--accent);
+      transform: translateY(-2px);
+    }
+
+    /* ==========================================================================
+       NAVEGACIÓN DE PESTAÑAS ("Productos" y "Formación")
+       ========================================================================== */
+    .tabs-nav {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      padding: 8px 20px 0;
+      border-bottom: 1px solid var(--border-color);
+      background-color: var(--bg-card);
+      flex-shrink: 0;
+    }
+
+    .tab-btn {
+      background: none;
+      border: none;
+      padding: 10px 8px;
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      cursor: pointer;
+      position: relative;
+      transition: color var(--transition);
+    }
+
+    .tab-btn:hover {
+      color: var(--text-primary);
+    }
+
+    .tab-btn.active {
+      color: var(--accent);
+    }
+
+    .tab-btn.active::after {
+      content: '';
+      position: absolute;
+      bottom: -1px;
+      left: 16%;
+      width: 68%;
+      height: 2.5px;
+      background-color: var(--accent);
+      border-radius: 2px 2px 0 0;
+    }
+
+    /* ==========================================================================
+       CONTENEDOR DE LISTA CON SCROLL INTERNO EXCLUSIVO
+       ========================================================================== */
+    .tab-content-area {
+      flex: 1 1 auto;
+      min-height: 0; /* Clave en Flexbox para habilitar overflow-y interno */
+      overflow-y: auto;
+      overflow-x: hidden;
+      padding: 14px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      scrollbar-width: thin;
+      scrollbar-color: var(--border-color) transparent;
+    }
+
+    .tab-content-area::-webkit-scrollbar {
+      width: 5px;
+    }
+
+    .tab-content-area::-webkit-scrollbar-thumb {
+      background-color: var(--border-color);
+      border-radius: 10px;
+    }
+
+    .item-card {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px;
+      border-radius: var(--radius-item);
+      border: 1px solid var(--border-color);
+      background-color: var(--bg-subtle);
+      text-decoration: none;
+      color: inherit;
+      transition: all var(--transition);
+      flex-shrink: 0;
+    }
+
+    .item-card:hover {
+      border-color: var(--accent);
+      background-color: var(--bg-card);
+      transform: translateX(2px);
+    }
+
+    .item-thumb {
+      width: 48px;
+      height: 48px;
+      border-radius: 8px;
+      object-fit: cover;
+      flex-shrink: 0;
+      background-color: var(--border-color);
+    }
+
+    .item-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .item-title {
+      font-size: 0.87rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-bottom: 2px;
+    }
+
+    .item-subtitle {
+      font-size: 0.76rem;
+      color: var(--text-secondary);
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      line-height: 1.3;
+    }
+
+    .item-chevron {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--accent);
+      background-color: var(--accent-soft);
+      font-size: 0.78rem;
+      flex-shrink: 0;
+      transition: all var(--transition);
+    }
+
+    .item-card:hover .item-chevron {
+      background-color: var(--accent);
+      color: var(--accent-contrast);
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 32px 16px;
+      color: var(--text-muted);
+      font-size: 0.84rem;
+    }
+
+    /* ==========================================================================
+       BARRA DE ACCIONES INFERIORES FIJA
+       ========================================================================== */
+    .bottom-actions {
+      padding: 12px 20px;
+      border-top: 1px solid var(--border-color);
+      background-color: var(--bg-card);
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .action-btn {
+      height: 40px;
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      transition: all var(--transition);
+    }
+
+    .btn-primary {
+      background-color: var(--accent);
+      color: var(--accent-contrast);
+      border: 1px solid var(--accent);
+    }
+
+    .btn-primary:hover {
+      background-color: var(--accent-hover);
+      border-color: var(--accent-hover);
+    }
+
+    .btn-secondary {
+      background-color: var(--bg-subtle);
+      color: var(--text-primary);
+      border: 1px solid var(--border-color);
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    /* ==========================================================================
+       FOOTER METADATOS FIJO
+       ========================================================================== */
+    .app-footer {
+      padding: 8px 16px 12px;
+      background-color: var(--bg-subtle);
+      border-top: 1px solid var(--border-color);
+      text-align: center;
+      font-size: 0.69rem;
+      color: var(--text-muted);
+      line-height: 1.45;
+      flex-shrink: 0;
+    }
+
+    .app-footer a {
+      color: var(--accent);
+      text-decoration: none;
+      font-weight: 500;
+    }
+
+    .app-footer a:hover {
+      text-decoration: underline;
+    }
+
+    /* ==========================================================================
+       TOAST DE NOTIFICACIÓN Y MODAL PWA iOS
+       ========================================================================== */
+    .toast {
+      position: fixed;
+      bottom: 84px;
+      left: 50%;
+      transform: translateX(-50%) translateY(16px);
+      background-color: var(--text-primary);
+      color: var(--bg-card);
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 500;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+      z-index: 100;
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background-color: rgba(15, 23, 42, 0.6);
+      backdrop-filter: blur(3px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 200;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-box {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 16px;
+      max-width: 340px;
+      width: 100%;
+      padding: 20px;
+      text-align: center;
+      box-shadow: var(--shadow-card);
+    }
+
+    .modal-box h3 {
+      font-size: 1rem;
+      margin-bottom: 8px;
+      color: var(--text-primary);
+    }
+
+    .modal-box p {
+      font-size: 0.83rem;
+      color: var(--text-secondary);
+      line-height: 1.5;
+      margin-bottom: 16px;
+    }
+
+    .modal-box .btn-primary {
+      width: 100%;
+    }
+  </style>
+</head>
+<body>
+
+  <main class="app-shell" id="app-shell">
+    <!-- Zona Fallback Drag & Drop (Solo visible si falla ./autoload.json) -->
+    <section class="dropzone-bar" id="dropzone-bar" aria-label="Cargar archivo JSON">
+      <div class="dropzone-inner">
+        <div class="dropzone-text">
+          <i class="fa-solid fa-file-code"></i>
+          <span>Sin <code>autoload.json</code>. Arrastra un JSON o selecciónalo:</span>
+        </div>
+        <div class="dropzone-actions">
+          <button type="button" class="btn-mini" id="btn-select-file" title="Seleccionar archivo .json">
+            <i class="fa-solid fa-folder-open"></i> Abrir
+          </button>
+          <button type="button" class="btn-mini" id="btn-download-sample" title="Descargar autoload.json de ejemplo">
+            <i class="fa-solid fa-download"></i> Ejemplo
+          </button>
+          <input type="file" id="file-input" accept=".json,application/json" hidden />
+        </div>
+      </div>
+    </section>
+
+    <!-- Cabecera Fija -->
+    <header class="profile-header">
+      <button type="button" class="theme-toggle" id="theme-toggle" aria-label="Cambiar tema claro u oscuro" title="Cambiar tema">
+        <i class="fa-solid fa-moon" id="theme-icon"></i>
+      </button>
+
+      <div class="avatar-wrapper">
+        <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=300&q=80" alt="Foto de perfil" class="avatar-img" id="profile-avatar" />
+      </div>
+
+      <h1 class="profile-name" id="profile-name">Cargando perfil...</h1>
+      <p class="profile-bio" id="profile-bio">Inicializando tarjeta digital interactiva.</p>
+
+      <div class="hashtags-list" id="hashtags-list"></div>
+      <nav class="social-links" id="social-links" aria-label="Redes sociales"></nav>
+    </header>
+
+    <!-- Navegación de Pestañas -->
+    <nav class="tabs-nav" role="tablist">
+      <button type="button" class="tab-btn active" role="tab" aria-selected="true" data-tab="productos" id="tab-productos">
+        Productos
+      </button>
+      <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="formacion" id="tab-formacion">
+        Formación
+      </button>
+    </nav>
+
+    <!-- Contenedor de Lista con Scroll Interno -->
+    <section class="tab-content-area" id="tab-content-area" role="tabpanel"></section>
+
+    <!-- Barra de Acciones Inferiores Fija -->
+    <section class="bottom-actions">
+      <button type="button" class="action-btn btn-secondary" id="btn-share">
+        <i class="fa-solid fa-share-nodes"></i> Compartir
+      </button>
+      <button type="button" class="action-btn btn-primary" id="btn-install">
+        <i class="fa-solid fa-mobile-screen-button"></i> Instalar App
+      </button>
+    </section>
+
+    <!-- Footer Metadatos Fijo -->
+    <footer class="app-footer" id="app-footer">
+      ID: — · v1.0 · 2026
+    </footer>
+  </main>
+
+  <!-- Toast de confirmación -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <!-- Modal instrucciones PWA para iOS/Safari -->
+  <div class="modal-backdrop" id="ios-modal" role="dialog" aria-modal="true" aria-labelledby="ios-modal-title">
+    <div class="modal-box">
+      <h3 id="ios-modal-title"><i class="fa-brands fa-apple"></i> Instalar en iOS / Safari</h3>
+      <p>
+        Para añadir esta tarjeta a tu pantalla de inicio:<br><br>
+        1. Pulsa el icono <strong>Compartir</strong> <i class="fa-solid fa-arrow-up-from-bracket"></i> en la barra inferior de Safari.<br>
+        2. Selecciona <strong>"Añadir a pantalla de inicio"</strong> <i class="fa-regular fa-square-plus"></i>.
+      </p>
+      <button type="button" class="action-btn btn-primary" id="close-ios-modal">Entendido</button>
+    </div>
+  </div>
+
+  <script>
+    /* ==========================================================================
+       1. DATOS DE EJEMPLO INTEGRADOS (Para descarga fallback o vista previa)
+       ========================================================================== */
+    const SAMPLE_JSON = {
+      profile: {
+        name: "Elena Valdés",
+        avatar: "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=400&q=85",
+        bio: "Diseñadora de Producto Digital & Consultora en IA Generativa. Ayudo a equipos creativos a integrar flujos de trabajo inteligentes y sistemas de diseño escalables.",
+        hashtags: ["#ProductDesign", "#CreatividadIA", "#DesignSystems", "#UXStrategy"]
+      },
+      socials: [
+        { name: "LinkedIn", url: "https://linkedin.com" },
+        { name: "GitHub", url: "https://github.com" },
+        { name: "Instagram", url: "https://instagram.com" },
+        { name: "YouTube", url: "https://youtube.com" },
+        { name: "X", url: "https://x.com" },
+        { name: "Portfolio Web", url: "https://example.com" }
+      ],
+      productos: [
+        {
+          title: "Swiss UI Kit + AI Prompts",
+          subtitle: "Sistema de diseño minimalista para Figma con librería de prompts integrados.",
+          image: "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=200&q=80",
+          url: "https://example.com/swiss-ui-kit"
+        },
+        {
+          title: "PromptCraft Studio",
+          subtitle: "Aplicación web para versionar, evaluar y compartir flujos de IA generativa.",
+          image: "https://images.unsplash.com/photo-1677442136019-21780ecad995?auto=format&fit=crop&w=200&q=80",
+          url: "https://example.com/promptcraft"
+        },
+        {
+          title: "Guía de Diseño Editorial Digital",
+          subtitle: "E-book práctico sobre retículas suizas, tipografía y microinteracciones.",
+          image: "https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?auto=format&fit=crop&w=200&q=80",
+          url: "https://example.com/guia-editorial"
+        },
+        {
+          title: "Minimal Icons Pack (400+ SVG)",
+          subtitle: "Colección de iconos geométricos con trazo consistente de 1.5px.",
+          image: "https://images.unsplash.com/photo-1611162617474-5b21e879e113?auto=format&fit=crop&w=200&q=80",
+          url: "https://example.com/icons-pack"
+        }
+      ],
+      formacion: [
+        {
+          title: "Máster en Creatividad e Inteligencia Artificial",
+          subtitle: "Dirección de arte generativa, prototipado rápido y ética en IA aplicada.",
+          image: "https://images.unsplash.com/photo-1620712943543-bcc4688e7485?auto=format&fit=crop&w=200&q=80",
+          url: "https://example.com/master-creatividad-ia"
+        },
+        {
+          title: "Workshop: Sistemas de Diseño con Tokens",
+          subtitle: "Arquitectura multiplataforma y sincronización automatizada Figma-Código.",
+          image: "https://images.unsplash.com/photo-1507238691740-187a5b1d37b8?auto=format&fit=crop&w=200&q=80",
+          url: "https://example.com/workshop-tokens"
+        },
+        {
+          title: "Mentoría 1:1 Portfolio & Carrera UX",
+          subtitle: "Sesiones personalizadas de revisión de casos de estudio y posicionamiento.",
+          image: "https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&w=200&q=80",
+          url: "https://example.com/mentoria"
+        }
+      ],
+      footer: {
+        projectId: "PRJ-2026-CARD01",
+        version: "v1.2.0",
+        date: "2026",
+        license: "CC-BY 4.0",
+        courseName: "Creatividad e IA",
+        courseUrl: "https://www.ugr.es"
+      }
+    };
+
+    /* ==========================================================================
+       2. ESTADO GLOBAL Y REFERENCIAS DOM
+       ========================================================================== */
+    let appData = null;
+    let activeTab = 'productos';
+    let deferredInstallPrompt = null;
+
+    const dom = {
+      dropzone: document.getElementById('dropzone-bar'),
+      fileInput: document.getElementById('file-input'),
+      btnSelectFile: document.getElementById('btn-select-file'),
+      btnDownloadSample: document.getElementById('btn-download-sample'),
+      themeToggle: document.getElementById('theme-toggle'),
+      themeIcon: document.getElementById('theme-icon'),
+      metaThemeColor: document.getElementById('meta-theme-color'),
+      avatar: document.getElementById('profile-avatar'),
+      name: document.getElementById('profile-name'),
+      bio: document.getElementById('profile-bio'),
+      hashtags: document.getElementById('hashtags-list'),
+      socials: document.getElementById('social-links'),
+      tabBtns: document.querySelectorAll('.tab-btn'),
+      tabContent: document.getElementById('tab-content-area'),
+      btnShare: document.getElementById('btn-share'),
+      btnInstall: document.getElementById('btn-install'),
+      footer: document.getElementById('app-footer'),
+      toast: document.getElementById('toast'),
+      iosModal: document.getElementById('ios-modal'),
+      closeIosModal: document.getElementById('close-ios-modal')
+    };
+
+    /* ==========================================================================
+       3. DETECCIÓN DINÁMICA DE ICONOS FONTAWESOME PARA REDES SOCIALES
+       ========================================================================== */
+    function getSocialIconClass(networkName) {
+      const normalized = (networkName || '').toLowerCase().trim();
+      const brandMap = [
+        { keys: ['linkedin'], icon: 'fa-brands fa-linkedin-in' },
+        { keys: ['github'], icon: 'fa-brands fa-github' },
+        { keys: ['instagram'], icon: 'fa-brands fa-instagram' },
+        { keys: ['youtube'], icon: 'fa-brands fa-youtube' },
+        { keys: ['twitter', 'x'], icon: 'fa-brands fa-x-twitter' },
+        { keys: ['tiktok'], icon: 'fa-brands fa-tiktok' },
+        { keys: ['behance'], icon: 'fa-brands fa-behance' },
+        { keys: ['dribbble'], icon: 'fa-brands fa-dribbble' },
+        { keys: ['facebook'], icon: 'fa-brands fa-facebook-f' },
+        { keys: ['whatsapp'], icon: 'fa-brands fa-whatsapp' },
+        { keys: ['telegram'], icon: 'fa-brands fa-telegram' },
+        { keys: ['spotify'], icon: 'fa-brands fa-spotify' },
+        { keys: ['medium'], icon: 'fa-brands fa-medium' },
+        { keys: ['discord'], icon: 'fa-brands fa-discord' },
+        { keys: ['twitch'], icon: 'fa-brands fa-twitch' },
+        { keys: ['threads'], icon: 'fa-brands fa-threads' },
+        { keys: ['email', 'mail', 'correo'], icon: 'fa-solid fa-envelope' }
+      ];
+
+      for (const entry of brandMap) {
+        if (entry.keys.some(k => normalized === k || normalized.includes(k))) {
+          return entry.icon;
+        }
+      }
+      return 'fa-solid fa-link'; // Icono genérico si no coincide
+    }
+
+    /* ==========================================================================
+       4. RENDERIZADO DE LA INTERFAZ DESDE JSON
+       ========================================================================== */
+    function renderApp(data) {
+      appData = data;
+      const profile = data.profile || {};
+
+      // Cabecera
+      if (profile.avatar) dom.avatar.src = profile.avatar;
+      dom.avatar.alt = profile.name ? `Foto de ${profile.name}` : 'Foto de perfil';
+      dom.name.textContent = profile.name || 'Sin nombre';
+      dom.bio.textContent = profile.bio || '';
+      document.title = profile.name ? `${profile.name} · Tarjeta Digital` : 'Tarjeta Digital';
+
+      // Hashtags
+      dom.hashtags.innerHTML = '';
+      (profile.hashtags || []).forEach(tag => {
+        const span = document.createElement('span');
+        span.className = 'hashtag';
+        span.textContent = tag.startsWith('#') ? tag : `#${tag}`;
+        dom.hashtags.appendChild(span);
+      });
+
+      // Redes Sociales
+      dom.socials.innerHTML = '';
+      (data.socials || []).forEach(social => {
+        const a = document.createElement('a');
+        a.className = 'social-btn';
+        a.href = social.url || '#';
+        a.target = '_blank';
+        a.rel = 'noopener noreferrer';
+        // El nombre se muestra como alt / title en mouseover y accesibilidad
+        a.setAttribute('alt', social.name);
+        a.setAttribute('title', social.name);
+        a.setAttribute('aria-label', social.name);
+
+        const icon = document.createElement('i');
+        icon.className = getSocialIconClass(social.name);
+        icon.setAttribute('alt', social.name);
+        a.appendChild(icon);
+
+        dom.socials.appendChild(a);
+      });
+
+      // Renderizar pestaña activa
+      renderTabItems(activeTab);
+
+      // Footer
+      const f = data.footer || {};
+      const projectId = f.projectId || 'N/A';
+      const version = f.version || 'v1.0';
+      const date = f.date || new Date().getFullYear();
+      const license = f.license || 'CC-BY';
+      const courseName = f.courseName || 'Creatividad e IA';
+      const courseUrl = f.courseUrl || '#';
+
+      dom.footer.innerHTML = `
+        ID: <strong>${escapeHtml(projectId)}</strong> · ${escapeHtml(version)} · ${escapeHtml(String(date))}<br>
+        Licencia ${escapeHtml(license)} · <a href="${escapeHtml(courseUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(courseName)}</a>
+      `;
+    }
+
+    function renderTabItems(tabKey) {
+      activeTab = tabKey;
+      dom.tabBtns.forEach(btn => {
+        const isSelected = btn.dataset.tab === tabKey;
+        btn.classList.toggle('active', isSelected);
+        btn.setAttribute('aria-selected', String(isSelected));
+      });
+
+      dom.tabContent.innerHTML = '';
+      dom.tabContent.scrollTop = 0;
+
+      const items = (appData && Array.isArray(appData[tabKey])) ? appData[tabKey] : [];
+
+      if (items.length === 0) {
+        dom.tabContent.innerHTML = `<div class="empty-state">No hay elementos disponibles en esta sección.</div>`;
+        return;
+      }
+
+      items.forEach(item => {
+        const card = document.createElement('a');
+        card.className = 'item-card';
+        card.href = item.url || '#';
+        card.target = '_blank';
+        card.rel = 'noopener noreferrer';
+
+        card.innerHTML = `
+          <img class="item-thumb" src="${escapeHtml(item.image || '')}" alt="${escapeHtml(item.title || '')}" loading="lazy" />
+          <div class="item-info">
+            <div class="item-title">${escapeHtml(item.title || 'Sin título')}</div>
+            <div class="item-subtitle">${escapeHtml(item.subtitle || '')}</div>
+          </div>
+          <div class="item-chevron" aria-hidden="true">
+            <i class="fa-solid fa-chevron-right"></i>
+          </div>
+        `;
+        dom.tabContent.appendChild(card);
+      });
+    }
+
+    function escapeHtml(str) {
+      const div = document.createElement('div');
+      div.textContent = str;
+      return div.innerHTML;
+    }
+
+    /* ==========================================================================
+       5. CARGA AUTOMÁTICA DE ./autoload.json Y FALLBACK DRAG & DROP
+       ========================================================================== */
+    async function initDataLoader() {
+      try {
+        const response = await fetch('./autoload.json', { cache: 'no-store' });
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        const json = await response.json();
+        renderApp(json);
+        dom.dropzone.classList.remove('visible');
+      } catch (err) {
+        console.warn('No se pudo cargar ./autoload.json automáticamente. Activando fallback:', err);
+        dom.dropzone.classList.add('visible');
+        // Renderizamos datos mínimos de espera para que la UI no quede vacía
+        renderApp({
+          profile: {
+            name: "Tarjeta Digital Lista",
+            avatar: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=300&q=80",
+            bio: "Arrastra un archivo .json en la barra superior o descarga el archivo de ejemplo para previsualizar.",
+            hashtags: ["#PWA", "#Minimalist", "#JSON"]
+          },
+          socials: [],
+          productos: [],
+          formacion: [],
+          footer: SAMPLE_JSON.footer
+        });
+      }
+    }
+
+    function handleLocalJsonFile(file) {
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          renderApp(parsed);
+          dom.dropzone.classList.remove('visible');
+          showToast('Archivo JSON cargado correctamente');
+        } catch (err) {
+          showToast('Error: El archivo no es un JSON válido');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    // Eventos Drag & Drop y selector de archivo
+    dom.btnSelectFile.addEventListener('click', () => dom.fileInput.click());
+    dom.fileInput.addEventListener('change', (e) => handleLocalJsonFile(e.target.files[0]));
+
+    ['dragenter', 'dragover'].forEach(evtName => {
+      document.body.addEventListener(evtName, (e) => {
+        e.preventDefault();
+        dom.dropzone.classList.add('visible', 'dragover');
+      });
+    });
+
+    ['dragleave', 'drop'].forEach(evtName => {
+      document.body.addEventListener(evtName, (e) => {
+        e.preventDefault();
+        dom.dropzone.classList.remove('dragover');
+      });
+    });
+
+    document.body.addEventListener('drop', (e) => {
+      const file = e.dataTransfer?.files?.[0];
+      if (file) handleLocalJsonFile(file);
+    });
+
+    // Descargar autoload.json de ejemplo
+    dom.btnDownloadSample.addEventListener('click', () => {
+      const blob = new Blob([JSON.stringify(SAMPLE_JSON, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'autoload.json';
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Descargando autoload.json de ejemplo...');
+    });
+
+    /* ==========================================================================
+       6. PESTAÑAS, TEMA CLARO/OSCURO Y TOAST
+       ========================================================================== */
+    dom.tabBtns.forEach(btn => {
+      btn.addEventListener('click', () => renderTabItems(btn.dataset.tab));
+    });
+
+    function setTheme(theme) {
+      document.documentElement.setAttribute('data-theme', theme);
+      localStorage.setItem('card-theme', theme);
+      const isDark = theme === 'dark';
+      dom.themeIcon.className = isDark ? 'fa-solid fa-sun' : 'fa-solid fa-moon';
+      dom.metaThemeColor.setAttribute('content', isDark ? '#0F172A' : '#191970');
+    }
+
+    dom.themeToggle.addEventListener('click', () => {
+      const current = document.documentElement.getAttribute('data-theme');
+      setTheme(current === 'dark' ? 'light' : 'dark');
+    });
+
+    // Inicializar tema guardado o preferencia del sistema
+    const savedTheme = localStorage.getItem('card-theme') ||
+      (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    setTheme(savedTheme);
+
+    let toastTimer = null;
+    function showToast(message) {
+      dom.toast.textContent = message;
+      dom.toast.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => dom.toast.classList.remove('show'), 2800);
+    }
+
+    /* ==========================================================================
+       7. WEB SHARE API Y CONFIGURACIÓN PWA (MANIFEST + SERVICE WORKER)
+       ========================================================================== */
+    dom.btnShare.addEventListener('click', async () => {
+      const shareData = {
+        title: appData?.profile?.name || 'Tarjeta Digital',
+        text: appData?.profile?.bio || 'Consulta mi tarjeta de presentación digital',
+        url: window.location.href
+      };
+
+      if (navigator.share) {
+        try {
+          await navigator.share(shareData);
+        } catch (err) {
+          if (err.name !== 'AbortError') copyUrlFallback();
+        }
+      } else {
+        copyUrlFallback();
+      }
+    });
+
+    async function copyUrlFallback() {
+      try {
+        await navigator.clipboard.writeText(window.location.href);
+        showToast('Enlace copiado al portapapeles');
+      } catch {
+        showToast('No se pudo copiar el enlace');
+      }
+    }
+
+    // Registro dinámico de Web App Manifest (autocontenido)
+    function setupDynamicManifest() {
+      const manifest = {
+        name: "Tarjeta de Presentación Digital",
+        short_name: "Perfil Digital",
+        start_url: "./",
+        display: "standalone",
+        background_color: "#F8FAFC",
+        theme_color: "#191970",
+        icons: [
+          {
+            src: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%23191970'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-family='sans-serif' font-weight='bold' font-size='220' fill='white'%3EID%3C/text%3E%3C/svg%3E",
+            sizes: "512x512",
+            type: "image/svg+xml",
+            purpose: "any maskable"
+          }
+        ]
+      };
+      const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+      const manifestUrl = URL.createObjectURL(blob);
+      const link = document.createElement('link');
+      link.rel = 'manifest';
+      link.href = manifestUrl;
+      document.head.appendChild(link);
+    }
+
+    // Registro de Service Worker básico mediante Blob URL (si el protocolo lo permite)
+    function setupServiceWorker() {
+      if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+        const swCode = `
+          const CACHE_NAME = 'profile-card-pwa-v1';
+          self.addEventListener('install', (e) => {
+            self.skipWaiting();
+          });
+          self.addEventListener('activate', (e) => {
+            e.waitUntil(clients.claim());
+          });
+          self.addEventListener('fetch', (e) => {
+            e.respondWith(
+              fetch(e.request).catch(() => caches.match(e.request))
+            );
+          });
+        `;
+        const swBlob = new Blob([swCode], { type: 'application/javascript' });
+        const swUrl = URL.createObjectURL(swBlob);
+        navigator.serviceWorker.register(swUrl).catch(() => {
+          // Algunos navegadores restringen SW desde Blob URLs en subrutas; falla silenciosamente
+        });
+      }
+    }
+
+    // Capturar evento beforeinstallprompt en Android / Chrome / Edge
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+    });
+
+    dom.btnInstall.addEventListener('click', async () => {
+      const isIos = /iphone|ipad|ipod/i.test(window.navigator.userAgent);
+      const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone;
+
+      if (isStandalone) {
+        showToast('La aplicación ya está instalada');
+        return;
+      }
+
+      if (deferredInstallPrompt) {
+        deferredInstallPrompt.prompt();
+        const { outcome } = await deferredInstallPrompt.userChoice;
+        if (outcome === 'accepted') {
+          deferredInstallPrompt = null;
+        }
+      } else if (isIos) {
+        dom.iosModal.classList.add('open');
+      } else {
+        // Fallback para navegadores de escritorio que no dispararon beforeinstallprompt
+        dom.iosModal.classList.add('open');
+      }
+    });
+
+    dom.closeIosModal.addEventListener('click', () => dom.iosModal.classList.remove('open'));
+    dom.iosModal.addEventListener('click', (e) => {
+      if (e.target === dom.iosModal) dom.iosModal.classList.remove('open');
+    });
+
+    // Arranque de la aplicación
+    setupDynamicManifest();
+    setupServiceWorker();
+    initDataLoader();
+  </script>
+</body>
+</html>

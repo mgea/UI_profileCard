@@ -1,0 +1,20 @@
+{
+  "id": "./",
+  "name": "Perfil digital · Alex Rivera",
+  "short_name": "Mi Perfil",
+  "description": "Tarjeta de presentación digital interactiva",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#F8FAFC",
+  "theme_color": "#191970",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

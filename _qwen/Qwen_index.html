@@ -1,0 +1,913 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#191970" media="(prefers-color-scheme: light)" />
+<meta name="theme-color" content="#0F172A" media="(prefers-color-scheme: dark)" />
+<meta name="description" content="Tarjeta de presentación digital interactiva" />
+<title>Profile Card</title>
+
+<!-- Tipografía -->
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+<!-- FontAwesome -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+
+<style>
+  /* ============ RESET ============ */
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; overflow: hidden; }
+  body {
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -webkit-tap-highlight-color: transparent;
+    background: var(--bg);
+    color: var(--text);
+    transition: background .3s ease, color .3s ease;
+  }
+  button { font-family: inherit; cursor: pointer; border: none; background: none; color: inherit; }
+  a { color: inherit; text-decoration: none; }
+  img { display: block; max-width: 100%; }
+
+  /* ============ THEME VARIABLES ============ */
+  :root {
+    --bg: #F8FAFC;
+    --surface: #FFFFFF;
+    --surface-2: #F1F5F9;
+    --text: #0F172A;
+    --text-muted: #64748B;
+    --border: #E2E8F0;
+    --accent: #191970;
+    --accent-soft: rgba(25, 25, 112, 0.08);
+    --shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 4px 16px rgba(15, 23, 42, 0.06);
+    --radius: 14px;
+    --radius-sm: 10px;
+  }
+  [data-theme="dark"] {
+    --bg: #0F172A;
+    --surface: #1E293B;
+    --surface-2: #273449;
+    --text: #F8FAFC;
+    --text-muted: #94A3B8;
+    --border: #334155;
+    --accent: #818CF8;
+    --accent-soft: rgba(129, 140, 248, 0.12);
+    --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 8px 24px rgba(0, 0, 0, 0.4);
+  }
+
+  /* ============ APP LAYOUT ============ */
+  .app {
+    height: 100dvh;
+    width: 100%;
+    max-width: 480px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-rows: auto auto auto 1fr auto auto;
+    background: var(--bg);
+    position: relative;
+    overflow: hidden;
+  }
+  @media (min-width: 481px) {
+    body { padding: 0; background: var(--surface-2); }
+    .app {
+      height: 100dvh;
+      border-left: 1px solid var(--border);
+      border-right: 1px solid var(--border);
+      box-shadow: var(--shadow);
+    }
+  }
+
+  /* ============ TOP BAR (theme toggle) ============ */
+  .topbar {
+    display: flex;
+    justify-content: flex-end;
+    padding: 14px 18px 0;
+  }
+  .theme-toggle {
+    width: 38px; height: 38px;
+    border-radius: 50%;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    display: grid; place-items: center;
+    color: var(--text-muted);
+    transition: all .2s ease;
+  }
+  .theme-toggle:hover { color: var(--accent); transform: rotate(15deg); }
+
+  /* ============ LOADER / FALLBACK ============ */
+  .loader {
+    padding: 16px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface);
+  }
+  .loader.hidden { display: none; }
+  .dropzone {
+    border: 1.5px dashed var(--border);
+    border-radius: var(--radius-sm);
+    padding: 14px;
+    text-align: center;
+    color: var(--text-muted);
+    font-size: 13px;
+    transition: all .2s ease;
+    cursor: pointer;
+  }
+  .dropzone.dragover {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
+  .dropzone i { margin-right: 6px; color: var(--accent); }
+  .loader-row { display: flex; gap: 8px; }
+  .btn-mini {
+    flex: 1;
+    padding: 8px 12px;
+    font-size: 12px;
+    font-weight: 500;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--text);
+    transition: all .2s ease;
+  }
+  .btn-mini:hover { background: var(--accent-soft); color: var(--accent); border-color: var(--accent); }
+  .btn-mini.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .btn-mini.primary:hover { opacity: .9; }
+
+  /* ============ PROFILE HEADER ============ */
+  .profile {
+    padding: 18px 22px 14px;
+    text-align: center;
+  }
+  .avatar-wrap {
+    width: 96px; height: 96px;
+    margin: 0 auto 14px;
+    border-radius: 50%;
+    overflow: hidden;
+    border: 3px solid var(--surface);
+    box-shadow: 0 0 0 1px var(--border), var(--shadow);
+    transition: transform .35s cubic-bezier(.2,.8,.2,1);
+  }
+  .avatar-wrap:hover { transform: scale(1.08); }
+  .avatar-wrap img { width: 100%; height: 100%; object-fit: cover; }
+  .profile h1 {
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    margin-bottom: 6px;
+  }
+  .profile p.desc {
+    font-size: 13.5px;
+    line-height: 1.5;
+    color: var(--text-muted);
+    margin-bottom: 12px;
+  }
+  .hashtags {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px;
+  }
+  .hashtag {
+    font-size: 11.5px;
+    font-weight: 500;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
+
+  /* ============ SOCIALS ============ */
+  .socials {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 0 18px 14px;
+  }
+  .social {
+    width: 38px; height: 38px;
+    border-radius: 50%;
+    display: grid; place-items: center;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--accent);
+    font-size: 15px;
+    transition: all .2s ease;
+  }
+  .social:hover {
+    background: var(--accent);
+    color: #fff;
+    transform: translateY(-2px);
+    box-shadow: var(--shadow);
+  }
+
+  /* ============ TABS ============ */
+  .tabs {
+    display: flex;
+    gap: 4px;
+    padding: 0 18px;
+    border-bottom: 1px solid var(--border);
+  }
+  .tab-btn {
+    flex: 1;
+    padding: 11px 0;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-muted);
+    position: relative;
+    transition: color .2s ease;
+  }
+  .tab-btn.active { color: var(--accent); }
+  .tab-btn.active::after {
+    content: '';
+    position: absolute;
+    left: 20%; right: 20%;
+    bottom: -1px;
+    height: 2px;
+    background: var(--accent);
+    border-radius: 2px 2px 0 0;
+  }
+
+  /* ============ TAB CONTENT (scrollable) ============ */
+  .tab-content {
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding: 10px 14px;
+    scrollbar-width: thin;
+    scrollbar-color: var(--border) transparent;
+  }
+  .tab-content::-webkit-scrollbar { width: 6px; }
+  .tab-content::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+  .tab-panel { display: none; flex-direction: column; gap: 8px; }
+  .tab-panel.active { display: flex; }
+
+  /* ============ ITEM CARD ============ */
+  .item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    transition: all .2s ease;
+  }
+  .item:hover {
+    border-color: var(--accent);
+    transform: translateX(2px);
+    box-shadow: var(--shadow);
+  }
+  .item-img {
+    width: 56px; height: 56px;
+    border-radius: 8px;
+    overflow: hidden;
+    flex-shrink: 0;
+    background: var(--surface-2);
+  }
+  .item-img img { width: 100%; height: 100%; object-fit: cover; }
+  .item-body { flex: 1; min-width: 0; }
+  .item-title {
+    font-size: 13.5px;
+    font-weight: 600;
+    line-height: 1.3;
+    margin-bottom: 2px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .item-sub {
+    font-size: 11.5px;
+    color: var(--text-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .item-chevron {
+    width: 32px; height: 32px;
+    border-radius: 50%;
+    display: grid; place-items: center;
+    color: var(--accent);
+    background: var(--accent-soft);
+    flex-shrink: 0;
+    font-size: 12px;
+    transition: all .2s ease;
+  }
+  .item:hover .item-chevron { background: var(--accent); color: #fff; }
+
+  /* ============ BOTTOM ACTIONS ============ */
+  .actions {
+    display: flex;
+    gap: 8px;
+    padding: 10px 14px;
+    border-top: 1px solid var(--border);
+    background: var(--surface);
+  }
+  .action-btn {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 11px;
+    font-size: 13px;
+    font-weight: 600;
+    border-radius: var(--radius-sm);
+    background: var(--surface-2);
+    color: var(--text);
+    border: 1px solid var(--border);
+    transition: all .2s ease;
+  }
+  .action-btn:hover { color: var(--accent); border-color: var(--accent); }
+  .action-btn.primary {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent);
+  }
+  .action-btn.primary:hover { opacity: .92; }
+  .action-btn.hidden { display: none; }
+
+  /* ============ FOOTER ============ */
+  .footer {
+    padding: 10px 18px 14px;
+    font-size: 10.5px;
+    color: var(--text-muted);
+    text-align: center;
+    line-height: 1.5;
+    background: var(--bg);
+    border-top: 1px solid var(--border);
+  }
+  .footer a { color: var(--accent); font-weight: 500; }
+  .footer a:hover { text-decoration: underline; }
+  .footer-row { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; }
+  .footer-row span::before { content: '·'; margin-right: 8px; color: var(--border); }
+  .footer-row span:first-child::before { content: ''; margin: 0; }
+
+  /* ============ TOAST ============ */
+  .toast {
+    position: fixed;
+    bottom: 24px; left: 50%;
+    transform: translateX(-50%) translateY(80px);
+    background: var(--text);
+    color: var(--bg);
+    padding: 10px 18px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 500;
+    box-shadow: var(--shadow);
+    opacity: 0;
+    transition: all .3s cubic-bezier(.2,.8,.2,1);
+    z-index: 1000;
+    pointer-events: none;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  /* ============ MODAL iOS ============ */
+  .modal {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.6);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 999;
+    padding: 20px;
+  }
+  .modal.show { display: flex; animation: fadeIn .25s ease; }
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+  .modal-card {
+    background: var(--surface);
+    border-radius: var(--radius);
+    padding: 24px;
+    max-width: 340px;
+    width: 100%;
+    text-align: center;
+    box-shadow: var(--shadow);
+    border: 1px solid var(--border);
+  }
+  .modal-card h3 {
+    font-size: 16px;
+    font-weight: 700;
+    margin-bottom: 8px;
+  }
+  .modal-card p {
+    font-size: 13px;
+    color: var(--text-muted);
+    line-height: 1.55;
+    margin-bottom: 16px;
+  }
+  .modal-card .ios-icon {
+    display: inline-grid;
+    place-items: center;
+    width: 48px; height: 48px;
+    border-radius: 50%;
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-size: 20px;
+    margin-bottom: 12px;
+  }
+  .modal-close {
+    width: 100%;
+    padding: 10px;
+    background: var(--accent);
+    color: #fff;
+    border-radius: 8px;
+    font-weight: 600;
+    font-size: 13px;
+  }
+
+  /* ============ EMPTY STATE ============ */
+  .empty {
+    text-align: center;
+    padding: 40px 20px;
+    color: var(--text-muted);
+    font-size: 13px;
+  }
+  .empty i { font-size: 28px; margin-bottom: 10px; color: var(--border); }
+</style>
+</head>
+<body>
+
+<div class="app" id="app">
+
+  <!-- Top bar: theme toggle -->
+  <div class="topbar">
+    <button class="theme-toggle" id="themeToggle" aria-label="Cambiar tema" title="Cambiar tema">
+      <i class="fa-solid fa-moon"></i>
+    </button>
+  </div>
+
+  <!-- Loader / fallback (visible hasta cargar JSON) -->
+  <div class="loader" id="loader">
+    <div class="dropzone" id="dropzone">
+      <i class="fa-solid fa-cloud-arrow-up"></i>
+      Arrastra un archivo <b>autoload.json</b> o haz clic para seleccionar
+    </div>
+    <input type="file" id="fileInput" accept=".json,application/json" hidden />
+    <div class="loader-row">
+      <button class="btn-mini" id="pickFileBtn"><i class="fa-regular fa-folder-open"></i> Seleccionar</button>
+      <button class="btn-mini primary" id="downloadSampleBtn"><i class="fa-solid fa-download"></i> Ejemplo</button>
+    </div>
+  </div>
+
+  <!-- Profile header -->
+  <header class="profile" id="profile" hidden>
+    <div class="avatar-wrap"><img id="avatar" alt="Foto de perfil" /></div>
+    <h1 id="name"></h1>
+    <p class="desc" id="desc"></p>
+    <div class="hashtags" id="hashtags"></div>
+  </header>
+
+  <!-- Socials -->
+  <nav class="socials" id="socials" hidden></nav>
+
+  <!-- Tabs -->
+  <div class="tabs" id="tabs" hidden>
+    <button class="tab-btn active" data-tab="products">Productos</button>
+    <button class="tab-btn" data-tab="training">Formación</button>
+  </div>
+
+  <!-- Tab content (scrollable) -->
+  <div class="tab-content" id="tabContent" hidden>
+    <div class="tab-panel active" data-panel="products"></div>
+    <div class="tab-panel" data-panel="training"></div>
+  </div>
+
+  <!-- Bottom actions -->
+  <div class="actions" id="actions" hidden>
+    <button class="action-btn" id="shareBtn">
+      <i class="fa-solid fa-share-nodes"></i> Compartir
+    </button>
+    <button class="action-btn primary" id="installBtn">
+      <i class="fa-solid fa-download"></i> <span id="installLabel">Instalar</span>
+    </button>
+  </div>
+
+  <!-- Footer -->
+  <footer class="footer" id="footer" hidden></footer>
+
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<!-- Modal iOS install instructions -->
+<div class="modal" id="iosModal">
+  <div class="modal-card">
+    <div class="ios-icon"><i class="fa-solid fa-square-arrow-up"></i></div>
+    <h3>Añadir a pantalla de inicio</h3>
+    <p>Pulsa el botón <b>Compartir</b> <i class="fa-solid fa-share-nodes"></i> en la barra inferior y selecciona <b>«Añadir a pantalla de inicio»</b>.</p>
+    <button class="modal-close" id="iosClose">Entendido</button>
+  </div>
+</div>
+
+<script>
+/* =========================================================
+   1) PWA INLINE: Manifest + Service Worker via Blob URLs
+   ========================================================= */
+(function setupPWA() {
+  // Manifest
+  const manifest = {
+    name: "Profile Card",
+    short_name: "Card",
+    description: "Tarjeta de presentación digital interactiva",
+    start_url: ".",
+    display: "standalone",
+    background_color: "#F8FAFC",
+    theme_color: "#191970",
+    orientation: "portrait",
+    icons: [
+      {
+        src: "data:image/svg+xml;utf8," + encodeURIComponent(
+          `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192">
+            <rect width="192" height="192" rx="40" fill="#191970"/>
+            <text x="96" y="128" font-family="Inter,Arial" font-size="110" font-weight="700" fill="#fff" text-anchor="middle">P</text>
+          </svg>`),
+        sizes: "192x192",
+        type: "image/svg+xml",
+        purpose: "any maskable"
+      }
+    ]
+  };
+  const manifestBlob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+  const manifestUrl = URL.createObjectURL(manifestBlob);
+  const link = document.createElement('link');
+  link.rel = 'manifest';
+  link.href = manifestUrl;
+  document.head.appendChild(link);
+
+  // Service Worker (cache-first básico)
+  if ('serviceWorker' in navigator) {
+    const swCode = `
+      const CACHE = 'profile-card-v1';
+      self.addEventListener('install', e => { self.skipWaiting(); });
+      self.addEventListener('activate', e => { self.clients.claim(); });
+      self.addEventListener('fetch', e => {
+        if (e.request.method !== 'GET') return;
+        e.respondWith(
+          caches.open(CACHE).then(async cache => {
+            const cached = await cache.match(e.request);
+            const network = fetch(e.request).then(res => {
+              if (res.ok && e.request.url.startsWith(self.location.origin)) {
+                cache.put(e.request, res.clone());
+              }
+              return res;
+            }).catch(() => cached);
+            return cached || network;
+          })
+        );
+      });
+    `;
+    try {
+      const swBlob = new Blob([swCode], { type: 'application/javascript' });
+      const swUrl = URL.createObjectURL(swBlob);
+      navigator.serviceWorker.register(swUrl).catch(() => {});
+    } catch (e) { /* blob SW no soportado en todos los navegadores */ }
+  }
+})();
+
+/* =========================================================
+   2) THEME
+   ========================================================= */
+const themeToggle = document.getElementById('themeToggle');
+const root = document.documentElement;
+function applyTheme(t) {
+  root.setAttribute('data-theme', t);
+  themeToggle.innerHTML = t === 'dark'
+    ? '<i class="fa-solid fa-sun"></i>'
+    : '<i class="fa-solid fa-moon"></i>';
+}
+const savedTheme = localStorage.getItem('theme')
+  || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+applyTheme(savedTheme);
+themeToggle.addEventListener('click', () => {
+  const next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+  applyTheme(next);
+  localStorage.setItem('theme', next);
+});
+
+/* =========================================================
+   3) ICON MAP (FontAwesome brands/solid)
+   ========================================================= */
+const ICON_MAP = {
+  linkedin:   ['fa-brands', 'fa-linkedin-in'],
+  github:     ['fa-brands', 'fa-github'],
+  instagram:  ['fa-brands', 'fa-instagram'],
+  youtube:    ['fa-brands', 'fa-youtube'],
+  twitter:    ['fa-brands', 'fa-x-twitter'],
+  x:          ['fa-brands', 'fa-x-twitter'],
+  facebook:   ['fa-brands', 'fa-facebook-f'],
+  tiktok:     ['fa-brands', 'fa-tiktok'],
+  whatsapp:   ['fa-brands', 'fa-whatsapp'],
+  telegram:   ['fa-brands', 'fa-telegram'],
+  medium:     ['fa-brands', 'fa-medium'],
+  behance:    ['fa-brands', 'fa-behance'],
+  dribbble:   ['fa-brands', 'fa-dribbble'],
+  pinterest:  ['fa-brands', 'fa-pinterest-p'],
+  snapchat:   ['fa-brands', 'fa-snapchat'],
+  reddit:     ['fa-brands', 'fa-reddit-alien'],
+  twitch:     ['fa-brands', 'fa-twitch'],
+  spotify:    ['fa-brands', 'fa-spotify'],
+  soundcloud: ['fa-brands', 'fa-soundcloud'],
+  envelope:   ['fa-solid', 'fa-envelope'],
+  mail:       ['fa-solid', 'fa-envelope'],
+  email:      ['fa-solid', 'fa-envelope'],
+  globe:      ['fa-solid', 'fa-globe'],
+  web:        ['fa-solid', 'fa-globe'],
+  website:    ['fa-solid', 'fa-globe']
+};
+function iconClasses(name) {
+  const key = (name || '').toLowerCase().trim();
+  return ICON_MAP[key] || ['fa-solid', 'fa-link'];
+}
+
+/* =========================================================
+   4) TOAST
+   ========================================================= */
+const toastEl = document.getElementById('toast');
+let toastTimer;
+function showToast(msg) {
+  toastEl.textContent = msg;
+  toastEl.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2200);
+}
+
+/* =========================================================
+   5) RENDER DATA
+   ========================================================= */
+const $ = id => document.getElementById(id);
+const loader   = $('loader');
+const profile  = $('profile');
+const socials  = $('socials');
+const tabs     = $('tabs');
+const tabContent = $('tabContent');
+const actions  = $('actions');
+const footer   = $('footer');
+
+function render(data) {
+  // Profile
+  $('avatar').src = data.profile.photo;
+  $('avatar').alt = data.profile.name;
+  $('name').textContent = data.profile.name;
+  $('desc').textContent = data.profile.description;
+  $('hashtags').innerHTML = (data.profile.hashtags || [])
+    .map(h => `<span class="hashtag">${escapeHtml(h.startsWith('#') ? h : '#' + h)}</span>`)
+    .join('');
+
+  // Socials
+  socials.innerHTML = (data.socials || []).map(s => {
+    const [fam, ic] = iconClasses(s.icon || s.name);
+    return `<a class="social" href="${escapeAttr(s.url)}" target="_blank" rel="noopener"
+          title="${escapeAttr(s.name)}" aria-label="${escapeAttr(s.name)}">
+              <i class="${fam} ${ic}"></i>
+            </a>`;
+  }).join('');
+
+  // Tabs content
+  renderList('products', data.products || []);
+  renderList('training', data.training || []);
+
+  // Footer
+  const f = data.footer || {};
+  footer.innerHTML = `
+    <div class="footer-row">
+      <span>${escapeHtml(f.id || '')}</span>
+      <span>v${escapeHtml(f.version || '')}</span>
+      <span>${escapeHtml(f.date || '')}</span>
+    </div>
+    <div style="margin-top:4px;">
+      <a href="${escapeAttr(f.licenseUrl || 'https://creativecommons.org/licenses/by/4.0/')}" target="_blank" rel="noopener">${escapeHtml(f.license || 'CC-BY')}</a>
+      ·
+      <a href="${escapeAttr(f.courseUrl || '#')}" target="_blank" rel="noopener">${escapeHtml(f.course || 'Creatividad e IA')}</a>
+    </div>
+  `;
+
+  // Show all sections
+  loader.classList.add('hidden');
+  [profile, socials, tabs, tabContent, actions, footer].forEach(el => el.hidden = false);
+}
+
+function renderList(panel, items) {
+  const container = document.querySelector(`[data-panel="${panel}"]`);
+  if (!items.length) {
+    container.innerHTML = `<div class="empty"><i class="fa-regular fa-folder-open"></i><div>Sin contenido aún</div></div>`;
+    return;
+  }
+  container.innerHTML = items.map(it => `
+    <a class="item" href="${escapeAttr(it.url)}" target="_blank" rel="noopener">
+      <div class="item-img"><img src="${escapeAttr(it.image)}" alt="" loading="lazy" /></div>
+      <div class="item-body">
+        <div class="item-title">${escapeHtml(it.title)}</div>
+        <div class="item-sub">${escapeHtml(it.subtitle)}</div>
+      </div>
+      <div class="item-chevron"><i class="fa-solid fa-chevron-right"></i></div>
+    </a>
+  `).join('');
+}
+
+function escapeHtml(s) {
+  return String(s ?? '').replace(/[&<>"']/g, c => ({
+    '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+  }[c]));
+}
+function escapeAttr(s) { return escapeHtml(s); }
+
+/* =========================================================
+   6) TABS SWITCHING
+   ========================================================= */
+tabs.addEventListener('click', e => {
+  const btn = e.target.closest('.tab-btn');
+  if (!btn) return;
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b === btn));
+  const tab = btn.dataset.tab;
+  document.querySelectorAll('.tab-panel').forEach(p =>
+    p.classList.toggle('active', p.dataset.panel === tab)
+  );
+});
+
+/* =========================================================
+   7) LOAD JSON
+   ========================================================= */
+async function loadFromUrl(url) {
+  const res = await fetch(url, { cache: 'no-store' });
+  if (!res.ok) throw new Error('HTTP ' + res.status);
+  return await res.json();
+}
+function loadFromFile(file) {
+  return new Promise((resolve, reject) => {
+    const r = new FileReader();
+    r.onload = () => {
+      try { resolve(JSON.parse(r.result)); }
+      catch (e) { reject(new Error('JSON inválido')); }
+    };
+    r.onerror = () => reject(r.error);
+    r.readAsText(file);
+  });
+}
+function handleData(data) {
+  try {
+    render(data);
+    showToast('✓ Datos cargados');
+  } catch (e) {
+    console.error(e);
+    showToast('Error al renderizar');
+  }
+}
+
+// Auto-load
+(async () => {
+  try {
+    const data = await loadFromUrl('./autoload.json');
+    handleData(data);
+  } catch (e) {
+    console.warn('autoload.json no disponible, mostrando fallback.', e);
+    // loader permanece visible
+  }
+})();
+
+/* =========================================================
+   8) DRAG & DROP + FILE PICKER
+   ========================================================= */
+const dropzone = $('dropzone');
+const fileInput = $('fileInput');
+$('pickFileBtn').addEventListener('click', () => fileInput.click());
+dropzone.addEventListener('click', () => fileInput.click());
+fileInput.addEventListener('change', async e => {
+  const f = e.target.files[0];
+  if (!f) return;
+  try { handleData(await loadFromFile(f)); }
+  catch (err) { showToast('Archivo inválido'); }
+});
+['dragenter','dragover'].forEach(ev =>
+  dropzone.addEventListener(ev, e => { e.preventDefault(); dropzone.classList.add('dragover'); })
+);
+['dragleave','drop'].forEach(ev =>
+  dropzone.addEventListener(ev, e => { e.preventDefault(); dropzone.classList.remove('dragover'); })
+);
+dropzone.addEventListener('drop', async e => {
+  const f = e.dataTransfer.files[0];
+  if (!f) return;
+  try { handleData(await loadFromFile(f)); }
+  catch (err) { showToast('Archivo inválido'); }
+});
+
+/* =========================================================
+   9) DOWNLOAD SAMPLE
+   ========================================================= */
+$('downloadSampleBtn').addEventListener('click', () => {
+  const sample = {
+    profile: {
+      photo: "https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=400&h=400&fit=crop&crop=faces",
+      name: "Elena Navarro Ruiz",
+      description: "Diseñadora de producto y creativa digital. Construyo experiencias que conectan personas, marcas e ideas.",
+      hashtags: ["#ProductDesign", "#CreatividadIA", "#UX"]
+    },
+    socials: [
+      { name: "LinkedIn",  url: "https://linkedin.com",  icon: "linkedin" },
+      { name: "Instagram", url: "https://instagram.com", icon: "instagram" },
+      { name: "GitHub",    url: "https://github.com",    icon: "github" }
+    ],
+    products: [
+      { image: "https://images.unsplash.com/photo-1558655146-9f40138edfeb?w=300&h=300&fit=crop", title: "Kit de marca «Lumen»", subtitle: "Identidad visual · 2026", url: "#" },
+      { image: "https://images.unsplash.com/photo-1586717791821-3f44a563fa4c?w=300&h=300&fit=crop", title: "App móvil «Ritmo»",     subtitle: "UX/UI · iOS & Android",   url: "#" }
+    ],
+    training: [
+      { image: "https://images.unsplash.com/photo-1513258496099-48168024aec0?w=300&h=300&fit=crop", title: "Creatividad e IA", subtitle: "Universidad · 2025/2026", url: "#" }
+    ],
+    footer: {
+      id: "PRF-DEMO-001", version: "1.0.0", date: "2026-12-14",
+      license: "CC-BY", licenseUrl: "https://creativecommons.org/licenses/by/4.0/",
+      course: "Creatividad e IA", courseUrl: "#"
+    }
+  };
+  const blob = new Blob([JSON.stringify(sample, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'autoload.json';
+  a.click();
+  URL.revokeObjectURL(a.href);
+  showToast('✓ Ejemplo descargado');
+});
+
+/* =========================================================
+   10) SHARE (Web Share API + fallback clipboard)
+   ========================================================= */
+$('shareBtn').addEventListener('click', async () => {
+  const shareData = {
+    title: document.title,
+    text: 'Mira mi tarjeta de presentación digital',
+    url: location.href
+  };
+  if (navigator.canShare && navigator.canShare(shareData)) {
+    try { await navigator.share(shareData); return; }
+    catch (e) { if (e.name === 'AbortError') return; }
+  }
+  try {
+    await navigator.clipboard.writeText(location.href);
+    showToast('✓ Enlace copiado al portapapeles');
+  } catch {
+    showToast('No se pudo compartir');
+  }
+});
+
+/* =========================================================
+   11) INSTALL (beforeinstallprompt + iOS instructions)
+   ========================================================= */
+let deferredPrompt = null;
+const installBtn = $('installBtn');
+const installLabel = $('installLabel');
+const iosModal = $('iosModal');
+
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault();
+  deferredPrompt = e;
+  installBtn.classList.remove('hidden');
+  installLabel.textContent = 'Instalar app';
+});
+window.addEventListener('appinstalled', () => {
+  deferredPrompt = null;
+  installBtn.classList.add('hidden');
+  showToast('✓ App instalada');
+});
+
+const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
+const isStandalone = matchMedia('(display-mode: standalone)').matches;
+
+installBtn.addEventListener('click', async () => {
+  if (deferredPrompt) {
+    deferredPrompt.prompt();
+    const { outcome } = await deferredPrompt.userChoice;
+    if (outcome === 'accepted') showToast('✓ Instalando…');
+    deferredPrompt = null;
+    return;
+  }
+  if (isIOS && !isStandalone) {
+    iosModal.classList.add('show');
+    return;
+  }
+  // Desktop / otros: copiar URL
+  try {
+    await navigator.clipboard.writeText(location.href);
+    showToast('✓ Usa el menú del navegador para añadir a favoritos');
+  } catch {
+    showToast('Abre esta página en tu móvil para instalar');
+  }
+});
+$('iosClose').addEventListener('click', () => iosModal.classList.remove('show'));
+iosModal.addEventListener('click', e => {
+  if (e.target === iosModal) iosModal.classList.remove('show');
+});
+
+// Ocultar botón instalar si ya está en standalone o no hay soporte
+if (isStandalone) installBtn.classList.add('hidden');
+</script>
+</body>
+</html>
