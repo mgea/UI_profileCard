@@ -13,9 +13,9 @@ Tarjeta de presentación. Objetivos:
 
 
 
- Estilos de diseño UI en repositorio:  https://github.com/mgea/VibeCodingCards
+Estilos de diseño UI en repositorio:  https://github.com/mgea/UI_Cards
 
-ProfileCard-launcher: https://github.com/mgea/VibeCoding_profileCard
+ProfileCard-launcher: https://github.com/mgea/UI_profileCard
 
 
 
