@@ -4,7 +4,7 @@ const CORE_ASSETS = [
   './index.html',
   './manifest.webmanifest',
   './autoload.json',
-  './logo.jpg',
+  './logo.png',
   './favicon.ico'
 ];
 
