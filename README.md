@@ -57,47 +57,74 @@ ProfileCard-launcher: https://github.com/mgea/UI_profileCard
 
 
 
-Análisis: 
-
-**Arquitectura de datos**: (*Direct Drag & Drop File Loader Zone*) La lógica de `fetch('./autoload.json')` con fallback a un área de *Drag & Drop* es excelente y muy clara para una IA.
-
-**Estructura visual:** La jerarquía (Avatar -> Nombre -> Bio -> Hashtags -> Redes -> Pestañas -> Lista de items -> Acciones -> Footer) está descrita en orden lógico de lectura.
-
-**Sistema de diseño:** Definir la fuente (`Inter`), el color primario (`#191970`), el estilo (Suizo/Minimalista) y los detalles (badge de disponibilidad con pulso, modo claro/oscuro) ayuda mucho a que el resultado no sea genérico.
+## Resumen de características 
 
 
 
-**Refinement of Design System**:
+* **Perfil dinámico**
 
-- Header inspired by `[https://mgea.github.io/TSBuilder/](https://mgea.github.io/TSBuilder/)` with institutional/brand identity.
-- Organic color palette featuring soft cream, beige, and terracotta accents (`#D96B43`).
-- Integrated **FontAwesome 6** with dynamic icon mapping for social media and platforms (Twitter, Instagram, GitHub, CodePen, LinkedIn, YouTube, etc.).
-- **FontAwesome 6 Icon Mapping**: `getSocialIconClass()` maps platform names directly to FontAwesome brand icons (e.g., Twitter/X, Instagram, GitHub, LinkedIn).
+  Fotografía, nombre, descripción y hashtags.
 
-- **Embedded Container Normalizer**: `makeResponsiveEmbed()` processes raw HTML embed strings and resizes `iframe` and `embed` elements dynamically using CSS `clamp()`.
+* **Redes sociales**
+
+​	Iconos FontAwesome seleccionados automáticamente.
+
+* **Productos y formación**
+
+​	Pestañas independientes con listas desplazables.
+
+* **Tema claro y oscuro**
+
+​	Midnight Blue en claro e índigo luminoso en oscuro.
+
+* **PWA**
+
+​	Manifest, Service Worker e instalación compatible.
+
+* **Compartir**
+
+​	Web Share API y alternativa de copiar enlace.
+
+* **Carga JSON**
+
+​	Autoload automático y Drag & Drop como alternativa.
 
 
 
-### 1. Arquitectura y Stack Tecnológico
 
-- **Modelo SPA Autocontenido:** Aplicación desarrollada en *Vanilla Web Stack* (HTML5 semántico, CSS3 moderno y JavaScript ES6+ puro), sin *frameworks* externos (React/Vue), lo que garantiza carga instantánea y portabilidad en un único paquete o archivo.
+
+## Análisis
+
+### 1. Arquitectura y Tecnológía implementada 
+
+- **Modelo SPA Autocontenido:** Aplicación desarrollada en *Vanilla Web Stack* (HTML5 semántico, CSS3 moderno y JavaScript ES6+ puro), sin *frameworks* externos (React/Vue), lo que garantiza carga instantánea y portabilidad en un único paquete o archivo. [Qué es Single Page Application](https://digital55.com/blog/que-son-single-page-application-spa-desarrollo-elegido-por-gmail-linkedin)
 
 - **Dependencias Externas Mínimas (CDN):**
 
   - **Tipografía:** Google Fonts (`Inter`) para garantizar legibilidad y estética suiza.
-  - **Iconografía:** FontAwesome (vía CDN) para renderizado dinámico de iconos vectoriales de marcas e interfaz.
+  - **Iconografía:** Integrado **FontAwesome 6**  (vía CDN) para renderizado dinámico de iconos vectoriales de marcas e interfaz (Twitter, Instagram, GitHub, CodePen, LinkedIn, YouTube, etc.).
 
 - **Patrón *Data-Driven UI*:** La interfaz actúa como una plantilla vacía que se carga dinámicamente a partir de un esquema de datos externo (`JSON`), separando por completo la lógica y el diseño del contenido.
 
+
+
+### 2. Diseño 
+
+* **Estructura visual:** La jerarquía (Avatar -> Nombre -> Bio -> Hashtags -> Redes -> Pestañas -> Lista de items -> Acciones -> Footer) está descrita en orden lógico de lectura.
+
+* **Sistema de diseño:** Definir la fuente (`Inter`), el color primario (`#191970`), el estilo (Suizo/Minimalista) ayuda mucho a que el resultado no sea genérico. 
+
+* **Layout** Responsive y adaptado al formato móvil en una sóla página evitando scroll. 
+
   
 
-### 2. Gestión de Datos  (Data Layer)
+### 3. Gestión de Datos  (Data Layer)
 
-- **Carga Asíncrona Inicial:** Uso de la API nativa `fetch()` con manejo de promesas (`async/await`) para leer `./autoload.json` al instanciar el DOM. 
+- **Carga Asíncrona Inicial:** Uso de la API nativa `fetch()` con manejo de promesas (`async/await`) para leer `./autoload.json` al instanciar el DOM. La lógica de `fetch('./autoload.json')` con fallback a un área de *Drag & Drop* es excelente y muy clara para una IA.
 - **Sistema de *Fallback* Interactivo:** Manejo de errores de red o ausencia de archivo mediante la **FileReader API** y eventos **HTML5 Drag & Drop** (`dragover`, `drop`), permitiendo inyectar un archivo `.json` local en tiempo de ejecución.
 - **Generación de Datos en Memoria:** Creación dinámica de un `Blob` o `Data URL` para permitir la descarga o visualización de un JSON de ejemplo sin depender del servidor.
 
-> **Arquitectura de datos**: (*Direct Drag & Drop File Loader Zone*) La lógica de `fetch('./autoload.json')` con fallback a un área de *Drag & Drop* es excelente y muy clara para una IA.
+
 
 
 
@@ -222,15 +249,7 @@ Análisis:
 
 ```
 
-
-
-
-
-
-
-
-
-
+## 
 
 **`manifest.webmanifest` (La identidad de la app):** Es el archivo de configuración que le dice al sistema operativo (Android/Windows/macOS) cómo comportarse al instalarse. Define el nombre completo y corto de la app, la URL de inicio (`start_url`), el color de tema de la barra superior (`theme_color`), la orientación vertical (`portrait`), los iconos y el modo de visualización `standalone` (para abrirse como una app nativa sin la barra de direcciones del navegador).   
 
@@ -273,8 +292,6 @@ Análisis:
 **`logo.jpg` / `logo.png` (El icono de la aplicación):** Es la imagen que el sistema operativo utilizará como icono en la pantalla de inicio, en el cajón de aplicaciones y en la pantalla de carga (*splash screen*). Para que Android acepte la instalación nativa con este icono en lugar de mostrar uno genérico de Chrome, el archivo debe estar en formato **PNG** (`logo.png`) con una resolución mínima de 512×512 píxeles y coincidir exactamente con lo declarado en `manifest.webmanifest`.   
 
 **`favicon.ico` (El icono de pestaña):** Es el icono clásico de baja resolución que muestran los navegadores web en la pestaña del navegador, en la barra de marcadores o en el historial cuando se visita la página desde un ordenador.
-
-
 
 
 

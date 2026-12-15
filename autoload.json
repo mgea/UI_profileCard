@@ -83,11 +83,11 @@
     }
   ],
   "footer": {
-    "projectId": "PRJ-2026-CARD01",
-    "version": "v1.2.0",
+    "projectId": "IdCard-2026",
+    "version": "v1.0",
     "date": "2026",
-    "license": "CC-BY 4.0",
+    "license": "CC-BY mgea",
     "courseName": "Creatividad e IA",
-    "courseUrl": "https://www.ugr.es"
+    "courseUrl": "https://mgea.github.io/creatividadIA/"
   }
 }
